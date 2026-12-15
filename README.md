@@ -2,16 +2,16 @@
 
 Complemento VBS para Presto que convierte los resúmenes de las partidas (conceptos de naturaleza 5) a minúsculas, respetando dos reglas: la letra inicial del resumen se mantiene en mayúscula, y las palabras que contienen números no se modifican.
 
-Además de ser útil por sí mismo, es un **ejemplo sencillo y comentado** de la estructura de un complemento de Presto, pensado para copiarlo y adaptarlo a otros usos. Para ejemplos más avanzados, consulta [Ejemplos-Vbs](https://github.com/RIB-Presto/Ejemplos-Vbs).
+Además de ser útil por sí mismo, es un **ejemplo sencillo** de la estructura de un complemento de Presto, pensado para copiarlo y adaptarlo a otros usos. Para ejemplos más avanzados, consulta [Ejemplos-Vbs](https://github.com/RIB-Presto/Ejemplos-Vbs).
 
 ---
 
 # Funcionamiento
 
 - Recorre todas las partidas de la obra activa.
+- Añade un espacio después de cada punto, para separar abreviaturas pegadas a la palabra siguiente.
 - Convierte el resumen a minúsculas salvo la inicial y los términos que contienen cifras (p. ej. `B500S`, `16mm`).
-- Solo modifica los resúmenes que cambian, y al final indica cuántos se han modificado.
-- Registra en la ventana de mensajes el valor original (en azul) y el nuevo (en negro) de cada resumen modificado.
+- Registra en la ventana de mensajes, para cada partida, el código, el resumen original y el importe (en azul) y el resumen nuevo (en negro).
 - Los cambios son reversibles mediante la función **Deshacer** de Presto.
 
 Ejemplo:
@@ -31,11 +31,13 @@ Hormigón HA-25/B/20/IIA en zapatas, vertido con bomba
 4. Confirmar la ejecución en el cuadro de diálogo.
 5. Revisar en la ventana de mensajes los cambios realizados.
 
+> **Recomendación:** pruébalo primero en una copia de la obra.
+
 ---
 
 # Adaptarlo a otros usos
 
-El script sigue la estructura habitual de un complemento, comentada al principio del archivo:
+El script sigue la estructura habitual de un complemento:
 
 1. Acceder a la obra activa con `GetObject("", "Presto.App.18")`.
 2. Recorrer una tabla con `SetElement` / `GetElement`, usando una máscara y un filtro.
@@ -44,9 +46,9 @@ El script sigue la estructura habitual de un complemento, comentada al principio
 5. Escribir con `SetField` + `UpdateRecord`.
 6. Cerrar Deshacer (`EndRedo`).
 
-Para otro uso basta con cambiar la tabla, el filtro (`Conceptos.Nat == 5`) y la función que calcula el nuevo valor (`ConvertirATextoMinusculo`).
+Para otro uso basta con cambiar la tabla, el filtro (`Conceptos.Nat == 5`) y el cálculo del nuevo valor (`ConvertirATextoMinusculo`).
 
-> **Importante:** el archivo está codificado en **Windows-1252**, que es la codificación que espera VBScript. Edítalo con un editor que respete esa codificación (Notepad++, VS Code con *Reopen with Encoding*). Si se guarda en UTF-8, los nombres de campo con tilde como `Conceptos.Código` dejan de funcionar.
+La descripción de todas las funciones disponibles está en el documento [API de Presto: funciones y ejemplos](https://www.rib-software.com/pdf/es/api-funciones-ejemplos.pdf).
 
 ---
 
@@ -54,6 +56,7 @@ Para otro uso basta con cambiar la tabla, el filtro (`Conceptos.Nat == 5`) y la 
 
 - Las palabras que contienen al menos un dígito (p. ej. `HA-25`, `IPE200`) no se convierten a minúsculas.
 - Las siglas sin números (p. ej. `PVC`, `EPDM`) sí se convierten; revisa el resultado en la ventana de mensajes y corrígelas si es necesario.
+- El espacio que se añade tras cada punto también afecta a los números con decimales (`1.5` pasa a `1. 5`) y a los puntos que ya iban seguidos de un espacio, que pasan a tener dos.
 - El núcleo de las funciones auxiliares fue generado originalmente con OpenAI GPT-3.5.
 
 ---
